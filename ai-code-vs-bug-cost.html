@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI lowers the cost of code, not the cost of a bug — hard-wired vs programmable silicon</title>
+<meta name="description" content="An opinion piece: AI coding agents lower the cost of writing both RTL and software, but an RTL bug that escapes to silicon still costs 10 to 100 times a software bug. With the same AI on both sides, put functionality where a bug costs least.">
+<style>
+ :root{--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+   --serif:Georgia,"Iowan Old Style",Charter,serif;
+   --ink:#2f3e50;--body:#33404d;--muted:#6a757f;--faint:#93a1b0;--rule:#e4e9ee;
+   --zone:#eef3f8;--accent:#43648f;--ok:#2e7d5b;--warn:#8a5a1a;--bad:#a4443a;--page:#fff;}
+ *{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--body);font-family:var(--sans);line-height:1.62;font-size:15.5px}
+ .wrap{max-width:940px;margin:0 auto;padding:52px 24px 96px}
+ .eyebrow{font-size:11.5px;color:var(--faint);text-transform:uppercase;letter-spacing:1.5px;margin:0 0 12px}
+ h1{font-family:var(--serif);font-size:33px;color:var(--ink);margin:0 0 12px;letter-spacing:-.4px;line-height:1.15}
+ .dek{font-family:var(--serif);color:#586470;font-size:18px;line-height:1.5;margin:0 0 16px;max-width:74ch}
+ .nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 6px}
+ .nav a{font-size:13px;color:var(--accent);text-decoration:none;border:1px solid #cdd8e2;border-radius:20px;padding:5px 13px}
+ .nav a:hover{background:var(--zone)}
+ .pill{font-size:11px;font-weight:700;letter-spacing:.5px;color:#fff;background:linear-gradient(160deg,#3c597f,#2b4160);border-radius:20px;padding:6px 13px}
+ h2{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:var(--faint);margin:50px 0 8px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+ h2 .n{color:var(--accent);font-weight:700;margin-right:8px}
+ h3{font-size:17px;color:var(--ink);margin:22px 0 6px;font-family:var(--serif)}
+ p{margin:0 0 14px;max-width:76ch} .lead{font-size:16.5px}
+ a.inl{color:var(--accent);text-decoration:none;border-bottom:1px solid #cdd8e2}
+ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:#eef1f4;padding:1px 5px;border-radius:4px}
+ table{border-collapse:collapse;width:100%;font-size:13px;margin:12px 0}
+ th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+ th{color:var(--faint);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+ .note{background:var(--zone);border:1px solid #dde6ef;border-radius:12px;padding:15px 18px;font-size:13.5px;color:#42525f;margin:16px 0}
+ .flag{background:#fbf3e8;border:1px solid #f0dcc0;border-radius:12px;padding:15px 18px;font-size:13.5px;color:#5c4a2e;margin:16px 0}
+ figure{margin:18px 0}svg{width:100%;height:auto;display:block}
+ figcaption{font-size:12.5px;color:var(--muted);font-style:italic;margin-top:8px;text-align:center}
+ .foot{margin-top:52px;padding-top:20px;border-top:1px solid var(--rule);color:var(--faint);font-size:12.5px;line-height:1.7}
+ .foot a{color:var(--accent);text-decoration:none;border-bottom:1px solid #cdd8e2}
+ @media(max-width:680px){h1{font-size:27px}}
+</style></head><body><main class="wrap">
+ <h1>AI lowers the cost of code, not the cost of a bug</h1>
+ <p class="dek">AI coding agents make RTL and software cheaper to write. That revives an old question: should we go back to hard-wired, fixed-function silicon for its power and latency? My answer is still mostly no, because one ratio does not change.</p>
+ <div class="nav">
+   <a href="trusting-ai-silicon.html">&larr; When AI touches the RTL</a>
+   <a href="index.html">Portfolio home</a>
+   <span class="pill">OPINION</span>
+ </div>
+
+ <h2><span class="n">01</span>Two clean slates</h2>
+ <p>AI coding agents are collapsing the cost of writing code, and that code can be hardware (RTL) as easily as software (C). A colleague and I recently argued about what that means for chip architecture, and we came at it from opposite clean slates.</p>
+ <p>He built a hardwired ASIC: fixed-function blocks, each doing one job. It works, and its power and latency are excellent. I built the programmable version: open-source RISC-V cores with vector extensions, capable of running the major wireless workloads, even several at once. Both designs work. The question is which way AI should push the next one.</p>
+
+ <h2><span class="n">02</span>The case for hard-wiring again</h2>
+ <p>His argument deserves its strongest form. Fixed-function hardware has always beaten programmable hardware on power and latency: no instruction fetch, no register file, no general-purpose overhead. What held it back was risk. Every function is RTL, every change is a new tape-out, and the verification bill grows with every block.</p>
+ <p>If AI agents cut the effort and the error rate of writing and verifying RTL, that barrier falls. Then it may be time to revisit hard-wired designs and take back the power and latency that programmability gave away.</p>
+
+ <h2><span class="n">03</span>The big if</h2>
+ <p>That argument assumes AI writes RTL as well as it writes C or Python. Today that is a big if. There is far less public RTL to learn from than software. Correct RTL is about concurrency and cycle timing, not just logic, and it must also meet timing, area and power. An agent can produce RTL that simulates; producing RTL that closes is harder.</p>
+ <p>But grant the assumption anyway. Suppose AI becomes as good at RTL as it is at C. My conclusion still goes the other way.</p>
+
+ <h2><span class="n">04</span>The ratio AI doesn&rsquo;t change</h2>
+ <p>An RTL bug that escapes to silicon costs 10 to 100 times more than a software bug. The software bug is a patch, shipped in days. The silicon bug is a re-spin: new masks, months of schedule, and often a missed market window.</p>
+ <p>AI can lower the bug density of both. It does not change what an escaped bug costs. If AI cuts bugs tenfold in RTL and tenfold in C, the ratio is still 10 to 100 to one. And the bugs that survive are the hard ones: corner cases in concurrency that no regression happened to hit.</p>
+ <p>So with the same AI on both sides, the question becomes simple. Do you want to put your functionality where a bug costs 10 to 100 times more? A programmable design moves most of the risk out of the silicon and into software, where AI&rsquo;s gains compound and a fix is an update, not a tape-out.</p>
+
+ <h2><span class="n">05</span>Where each one wins</h2>
+ <p>Hard-wiring still wins where the function is stable and bound by physics: PHYs, SerDes, memory interfaces, RF front ends, and a few kernels that will not change for a decade, such as an FFT or a channel decoder. There, power and latency decide, and the specification is frozen long before tape-out.</p>
+ <p>Programmable wins where the target moves. Wireless standards change every few years, and AI models change every few months. A programmable engine can run several workloads at once on one piece of silicon, and absorb a new standard or a new model in software. The practical answer is a hybrid: vector and tensor engines doing most of the work, with small fixed-function helpers for the kernels that will not change.</p>
+ <p>AI moves the line between the two, but mostly toward software, because software is where a bug stays cheap.</p>
+
+ <h2><span class="n">06</span>The question to ask</h2>
+ <p>The question is not whether AI can make hard-wiring safe enough. It is where, with the same AI on both sides, a bug costs the least. For most of what a modern SoC does, my answer is still programmable logic.</p>
+ <p>This is my personal view, and my colleague&rsquo;s design is a strong argument for his. I would like to hear where you draw the line, especially from people who have shipped both.</p>
+
+ <div class="foot">Jim Chou &middot; December 2026 &middot; a personal view. Companion to <a href="trusting-ai-silicon.html">When AI touches the RTL</a> and <a href="digital-twin.html">The digital twin, finally affordable</a>.</div>
+</main></body></html>
