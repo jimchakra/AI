@@ -126,18 +126,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
       <div class="card-title">Bend, Don’t Break</div>
       <div class="card-desc">
         Graceful degradation as a chip-design feature. You can’t provision the tail past P99 — it lives in
-        contention on shared compute, not the datapath — so build a throttle into the datapath: the same
-        silicon holds the same percentile at ~2× load, and the reclaimed headroom sells as tiered QoS.
-        Four live simulations, quality axis measured on a real model.
+        contention on shared compute, not the datapath — so design the system to bend instead of break:
+        in a first-order model the same silicon holds the same percentile at about twice the load.
       </div>
       <div class="card-tabs">
         <span class="tab-chip">The Principle</span>
-        <span class="tab-chip">Token-Deadline Degrade</span>
-        <span class="tab-chip">Admission Control</span>
-        <span class="tab-chip">Capacity vs Tail</span>
-        <span class="tab-chip">Tiered QoS</span>
-        <span class="tab-chip">Speculative Throttle</span>
-        <span class="tab-chip">Draft Economics</span>
+        <span class="tab-chip">The Result</span>
         <span class="tab-chip">Literature</span>
       </div>
       <span class="card-link">Open study →</span>
@@ -178,17 +172,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
       <div class="card-desc">
         Same silicon, everything else equal: &gt;2× decode capacity from moving fewer bytes. A compute-die
         + memory-die model calibrated so the baseline reproduces Tenstorrent’s published 350 tok/s/user
-        on DeepSeek-R1, then an honest $/token and J/token verdict — king of $/token, candid about
-        energy and area. States its own method and where microarchitecture enters.
+        on DeepSeek-R1. States its own method and its bounds.
       </div>
       <div class="card-tabs">
-        <span class="tab-chip">The Race</span>
-        <span class="tab-chip">Roofline</span>
-        <span class="tab-chip">Cut → Capacity</span>
-        <span class="tab-chip">Prefill / Decode</span>
-        <span class="tab-chip">Anatomy of a Token</span>
-        <span class="tab-chip">Concurrency &amp; QoS</span>
-        <span class="tab-chip">PPA Verdict</span>
+        <span class="tab-chip">The Result</span>
+        <span class="tab-chip">Method</span>
+        <span class="tab-chip">Bounds</span>
       </div>
       <span class="card-link">Open model →</span>
     </div>
@@ -248,15 +237,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
       <div class="card-desc">
         The data-movement thesis one tier out: the cluster is a memory hierarchy whose outer tiers are
         the emerging bottleneck. Collectives and the barrier, an honest survey of the mature art
-        (SL/VL, SHARP, DCQCN, Mooncake/NetKV), and a hypothesis — not a claim — that per-flow fairness is
-        the wrong objective for barrier-synchronized traffic. A loudly bounded first-order model.
+        (SL/VL, SHARP, DCQCN, Mooncake/NetKV), and the open questions.
       </div>
       <div class="card-tabs">
         <span class="tab-chip">The Hierarchy</span>
         <span class="tab-chip">Collectives &amp; Barriers</span>
-        <span class="tab-chip">The Observation</span>
         <span class="tab-chip">What the Art Does</span>
-        <span class="tab-chip">Illustrative Model</span>
         <span class="tab-chip">Open Questions</span>
       </div>
       <span class="card-link">Open problem statement →</span>
@@ -341,17 +327,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
       <div class="card-tag">Coprocessor Spec · Near-Memory</div>
       <div class="card-title">Near-Memory KV Selector</div>
       <div class="card-desc">
-        A content-aware KV-read skipper as a small near-memory coprocessor: per-page key summaries in
-        base-die SRAM, scored against the query, top-k pages selected, DRAM arrays touched only for
-        survivors. Decide on compute, enforce on memory. Block diagram, timing model, and the
-        area/latency budget with the overheads named.
+        A content-aware KV-read selector as a small fixed-function unit at the memory boundary: decode
+        reads less of the KV cache. Patent pending; the summary and its first-order cost.
       </div>
       <div class="card-tabs">
-        <span class="tab-chip">Problem</span>
-        <span class="tab-chip">Block Diagram</span>
-        <span class="tab-chip">Timing Model</span>
-        <span class="tab-chip">Area &amp; Latency</span>
-        <span class="tab-chip">Overheads</span>
+        <span class="tab-chip">Summary</span>
       </div>
       <span class="card-link">Open spec →</span>
     </div>

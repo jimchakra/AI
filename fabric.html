@@ -46,7 +46,7 @@
    <span class="pill">PROBLEM STATEMENT · NOT A RESULT</span>
  </div>
 
- <div class="flag"><strong>How to read this.</strong> Everything below is <em>reasoning and prior-art survey</em>, plus one deliberately <em>first-order</em> contention model used only to illustrate the reasoning. No number here is a benchmark or a claim. Where the art already solves something, this says so; where I am asserting a hypothesis, it is labelled as such. The contribution I am comfortable defending is the framing and the questions — not a measured win.</p></div>
+ <div class="flag"><strong>How to read this.</strong> Everything below is <em>reasoning and prior-art survey</em>. No number here is a benchmark or a claim. Where the art already solves something, this says so; where I am asserting a hypothesis, it is labelled as such. The contribution I am comfortable defending is the framing and the questions — not a measured win.</p></div>
 
  <h2><span class="n">01</span>The cluster is a memory hierarchy</h2>
  <p class="lead">A modern AI system is not one machine — it is a hierarchy of data-movement tiers, each roughly an order of magnitude slower and costlier per byte than the one inside it. The entire architecture is a fight to <em>not</em> cross the next boundary.</p>
@@ -81,12 +81,7 @@
   <figcaption>Ring all-reduce: 2(P−1) steps, each participant passing a chunk to its neighbor. A single congested link stalls the step, and the barrier stalls everyone. Tree / double-binary-tree change the constant, not the fragility.</figcaption>
  </figure>
 
- <h2><span class="n">03</span>The observation (a hypothesis, not a claim)</h2>
- <p class="lead">Put barrier-synchronized collective traffic and independent traffic (KV-cache transfers, disaggregated prefill→decode) on one contended fabric, and a tension appears that per-flow fairness handles badly.</p>
- <p>Because a collective completes at the <em>max</em> over participants, per-flow "fairness" — which lets independent traffic take an equal share of every link — is arguably the <strong>wrong objective</strong> for it: a small amount of fair-share contention on the critical path stalls the entire step. The reasoning suggests a two-part policy: (1) protect the barrier (schedule the long-pole flow ahead of traffic that has slack), and (2) for the <em>approximable</em> traffic, gate by <strong>value-per-cost</strong> — keep a transfer in proportion to its importance divided by its byte-hop cost, so under stress the far, low-value bytes are shed first. Inside a single collective you cannot drop a participant without stranding the barrier, so there the lever is uniform payload compression, not per-flow dropping.</p>
- <div class="note"><strong>This is a hypothesis worth testing, framed by a communications architect — not a demonstrated result.</strong> It is the datacenter-scale version of two ideas I have worked with in modem silicon: deadline/slack scheduling of a contended medium, and shedding the least-valuable load first under pressure (graceful degradation). Whether it is worth implementing over existing congestion control is an empirical question (§05, §06).</p></div>
-
- <h2><span class="n">04</span>What the art already does — an honest survey</h2>
+ <h2><span class="n">03</span>What the art already does — an honest survey</h2>
  <p class="lead">The mechanisms here are mature, and it matters to say so plainly. The open part is narrower than "add QoS to the fabric."</p>
  <table>
    <tr><th>Capability</th><th>Representative art</th><th>Status</th></tr>
@@ -97,32 +92,20 @@
    <tr><td>Congestion-adaptive gradient compression</td><td>NetSenseML, L-GRECO, Deep Gradient Compression</td><td>Established.</td></tr>
    <tr><td>KV-aware / topology-aware movement</td><td>Mooncake, NetKV, DistServe, "Internet for the KV Cache"</td><td>Active, 2024–2026.</td></tr>
  </table>
- <p><strong>SHARP deserves emphasis:</strong> it is the industry already doing "compute where the data is, move fewer bytes" — the same principle as near-memory reduction, one tier out. It is a proof point for the data-movement thesis, not a competitor to it. And crucially: the QoS <em>mechanism</em> (VL arbitration) has existed for two decades. What is not standard is a <em>policy</em> that is (a) <strong>barrier-aware</strong> — today's Service-Level assignment is static per-connection and has no notion that a flow is one participant in a synchronized collective — and (b) <strong>content-aware</strong> by value-per-byte-hop rather than by a fixed class. So the open slice is the policy and the cheap importance signal that would drive it, riding lanes that already exist.</p>
+ <p><strong>SHARP deserves emphasis:</strong> it is the industry already doing "compute where the data is, move fewer bytes" — the same principle as near-memory reduction, one tier out. It is a proof point for the data-movement thesis, not a competitor to it. And crucially: the QoS <em>mechanism</em> (VL arbitration) has existed for two decades. So the open part is narrower than it first looks, and it rides on lanes that already exist.</p>
 
- <h2><span class="n">05</span>An illustrative model (loudly bounded)</h2>
- <p class="lead">To make the reasoning concrete — not to prove it — a first-order fluid contention model puts collective (barrier) and KV (independent) traffic on shared links and compares fair-share against the policy above, with the control levers <em>decomposed</em> so nothing is conflated.</p>
- <table>
-   <tr><th>Policy (at high load)</th><th>All-reduce mean</th><th>Quality cost</th><th>What it is</th></tr>
-   <tr><td>Baseline — fair-share</td><td>1.00× (ref)</td><td>none</td><td>independent traffic steals the barrier's critical path</td></tr>
-   <tr><td>+ barrier priority (lever 1)</td><td class="ok">~1.25×</td><td class="ok">none</td><td>protect the long-pole — a free structural win</td></tr>
-   <tr><td>+ gate + compress (levers 2/3)</td><td>further ~1.6×</td><td class="warn">spends collective quality</td><td>a knob, not a free lunch</td></tr>
-   <tr><td>value-per-cost gating</td><td>—</td><td>~3.5% value</td><td>sheds ~9% of bytes (≈2.6× cheaper in value than bytes)</td></tr>
- </table>
- <div class="flag"><strong>Bounds, stated as loudly as the numbers.</strong> This is a first-order fluid model, not cycle-accurate and not a benchmark. The magnitudes are <em>directional and workload-dependent</em>; move the traffic mix and they move. The only thing the model is meant to show is the <em>shape</em>: barrier priority is a structural, quality-free win that grows with contention; compression is a separate knob that trades collective quality for speed; and value-per-cost sheds the cheap bytes first. I would not put any of these numbers in front of you as a result — the code (<code>fabric_qos_sim.py</code>) is published precisely so the assumptions are inspectable.</p></div>
-
- <h2><span class="n">06</span>What I do not yet know — the questions I would own</h2>
+ <h2><span class="n">04</span>What I do not yet know — the questions I would own</h2>
  <p>The honest gaps, which are the actual research:</p>
- <p>• <strong>Ring vs. tree.</strong> The model uses a simplified barrier; a real ring all-reduce bottlenecks as the sum over steps of each step's slowest link, and tree/double-binary-tree differ again. Does the conclusion survive the real algorithm's structure?<br>
+ <p>• <strong>Ring vs. tree.</strong> A real ring all-reduce bottlenecks as the sum over steps of each step's slowest link, and tree/double-binary-tree differ again. How much does the real algorithm's structure change the contention picture?<br>
  • <strong>SHARP and adaptive routing.</strong> In-network reduction removes collective bytes from the fabric and adaptive routing spreads load — both <em>mitigate</em> the contention the argument relies on. How much residual effect is left to justify a policy change?<br>
- • <strong>The value signal.</strong> Value-per-cost needs a cheap, off-critical-path importance estimate for a transfer — the same problem as a memory-side KV selector, one tier out. Can it be computed without paying more than it saves?<br>
  • <strong>Versus existing CC.</strong> Does barrier-aware scheduling beat well-tuned DCQCN + adaptive routing enough to matter, or does congestion control already capture most of it?</p>
- <p>Framing those four questions precisely, and knowing which are cheap to answer, is the part I am confident about.</p>
+ <p>Framing those questions precisely, and knowing which are cheap to answer, is the part I am confident about.</p>
 
- <h2><span class="n">07</span>Why a communications architect sees it this way</h2>
- <p>A collective is a <strong>synchronization barrier across a distributed fabric</strong>. Barriers, deadline/slack scheduling of a shared medium, and graceful degradation under overload are the daily material of modem and RAN silicon — a UE→RU→DU→CU pipeline is a hierarchical distributed system with hard-real-time sync points. In that language, fair-sharing a fabric between collectives and independent traffic is <em>priority inversion</em>: low-priority, droppable traffic steals from high-priority, synchronized traffic, and the whole machine waits on the barrier. The observation in §03 is that framing applied one domain over. That is the lens; the measured answer is the work that would follow.</p>
+ <h2><span class="n">05</span>Why a communications architect sees it this way</h2>
+ <p>A collective is a <strong>synchronization barrier across a distributed fabric</strong>. Barriers, deadline/slack scheduling of a shared medium, and graceful degradation under overload are the daily material of modem and RAN silicon — a UE→RU→DU→CU pipeline is a hierarchical distributed system with hard-real-time sync points. In that language, fair-sharing a fabric between collectives and independent traffic is <em>priority inversion</em>: low-priority traffic steals from high-priority, synchronized traffic, and the whole machine waits on the barrier. That is the lens; the measured answer is the work that would follow.</p>
 
  <div class="foot">
-  <strong>Problem statement &amp; survey — not a result.</strong> First-order reasoning and prior-art map; the illustrative model (<code>fabric_qos_sim.py</code>) is directional only.<br>
+  <strong>Problem statement &amp; survey — not a result.</strong> First-order reasoning and prior-art map.<br>
   <strong>Sources:</strong> InfiniBand QoS (SL/VL) — NVIDIA Docs; NVIDIA SHARP; DCQCN; NCCL; Themis (arXiv:2110.04478), Crux (SIGCOMM'24); NetSenseML (arXiv:2506.16235); Mooncake (arXiv:2407.00079), NetKV (arXiv:2606.03910). Part of <a href="index.html">jimchakra.github.io/AI</a>.
  </div>
 </main></body></html>
